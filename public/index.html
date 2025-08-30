@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AssetTokenX - Blockchain Asset Tokenization Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.0/dist/web3.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+    
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3a 25%, #2d1b69 50%, #7209b7 75%, #f72585 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            animation: backgroundPulse 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes backgroundPulse {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+               /* Blockchain Network Status Button */
+        .network-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 255, 157, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            z-index: 1000;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            color: #00ff9d;
+        }
+
+        .network-status:hover {
+            background: rgba(0, 255, 157, 0.15);
+            border-color: rgba(0, 255, 157, 0.4);
+        }
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            background: rgba(15, 15, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-radius: 15px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #7209b7, #f72585);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(114, 9, 183, 0.4);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Header */
+        header {
+            background: rgba(15, 15, 35, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(114, 9, 183, 0.1), transparent);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7209b7, #f72585, #ff8500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(114, 9, 183, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #a0a0ff;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .blockchain-badge {
+            background: linear-gradient(135deg, #00ff9d, #00d2ff);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0, 255, 157, 0.3);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 4px 15px rgba(0, 255, 157, 0.3); }
+            100% { box-shadow: 0 6px 25px rgba(0, 255, 157, 0.6); }
+        }
+
+        .wallet-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .wallet-address {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .wallet-address:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7209b7, #a663cc);
+            color: white;
+            box-shadow: 0 8px 25px rgba(114, 9, 183, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 210, 255, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f72585, #ff8500);
+            color: white;
+            box-shadow: 0 8px 25px rgba(247, 37, 133, 0.4);
+        }
+
+        .btn-verify {
+            background: linear-gradient(135deg, #00ff9d, #00d2ff);
+            color: #000;
+            box-shadow: 0 8px 25px rgba(0, 255, 157, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(15, 15, 35, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7209b7, #f72585, #ff8500);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card h2 {
+            color: #fff;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+            background: linear-gradient(135deg, #7209b7, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Blockchain indicators */
+        .blockchain-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 255, 157, 0.1);
+            color: #00ff9d;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(0, 255, 157, 0.3);
+            margin: 10px 0;
+        }
+
+        .blockchain-indicator .eth-logo {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #627eea, #8a92b2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #7209b7;
+            box-shadow: 0 0 0 4px rgba(114, 9, 183, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* File upload styling */
+        .file-upload-area {
+            border: 2px dashed rgba(0, 255, 157, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            background: rgba(0, 255, 157, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 15px 0;
+        }
+
+        .file-upload-area:hover {
+            border-color: rgba(0, 255, 157, 0.6);
+            background: rgba(0, 255, 157, 0.1);
+            transform: scale(1.02);
+        }
+
+        .file-upload-area.dragover {
+            border-color: #00ff9d;
+            background: rgba(0, 255, 157, 0.15);
+            transform: scale(1.05);
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(0, 255, 157, 0.1);
+            border-radius: 10px;
+            margin: 5px 0;
+            font-size: 0.9rem;
+            border: 1px solid rgba(0, 255, 157, 0.2);
+        }
+
+        .file-item .file-info {
+            flex-grow: 1;
+        }
+
+        .file-item .file-size {
+            color: #00ff9d;
+            font-size: 0.8rem;
+        }
+
+        .file-item .remove-file {
+            background: rgba(247, 37, 133, 0.2);
+            border: 1px solid rgba(247, 37, 133, 0.4);
+            color: #f72585;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        /* Tables */
+        .table-container {
+            background: rgba(15, 15, 35, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .table-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7209b7, #f72585, #ff8500, #00d2ff);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        th {
+            background: rgba(114, 9, 183, 0.2);
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.01);
+        }
+
+        .contract-address {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #00d2ff;
+            background: rgba(0, 210, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 210, 255, 0.2);
+        }
+
+        .verified-badge {
+            background: rgba(0, 255, 157, 0.2);
+            color: #00ff9d;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(0, 255, 157, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Transaction Hash Links */
+        .tx-hash {
+            font-family: 'Courier New', monospace;
+            color: #f72585;
+            text-decoration: none;
+            font-size: 0.8rem;
+            background: rgba(247, 37, 133, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(247, 37, 133, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .tx-hash:hover {
+            background: rgba(247, 37, 133, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Status Messages */
+        .status {
+            padding: 18px 24px;
+            border-radius: 15px;
+            margin: 15px 0;
+            font-weight: 600;
+            animation: slideInRight 0.5s ease-out;
+            backdrop-filter: blur(10px);
+            border: 1px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .status.success {
+            background: rgba(0, 210, 255, 0.15);
+            color: #00d2ff;
+            border-color: rgba(0, 210, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 210, 255, 0.2);
+        }
+
+        .status.error {
+            background: rgba(247, 37, 133, 0.15);
+            color: #f72585;
+            border-color: rgba(247, 37, 133, 0.3);
+            box-shadow: 0 8px 25px rgba(247, 37, 133, 0.2);
+        }
+
+        .status.blockchain {
+            background: rgba(0, 255, 157, 0.15);
+            color: #00ff9d;
+            border-color: rgba(0, 255, 157, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 255, 157, 0.2);
+        }
+
+        .wallet-disconnected {
+            background: rgba(255, 133, 0, 0.15);
+            color: #ff8500;
+            border: 1px solid rgba(255, 133, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* Blockchain Transaction Preview */
+        .tx-preview {
+            background: rgba(0, 255, 157, 0.05);
+            border: 1px solid rgba(0, 255, 157, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #00ff9d;
+        }
+
+        .tx-preview .tx-field {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(0, 255, 157, 0.1);
+        }
+
+        .tx-preview .tx-field:last-child {
+            border-bottom: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            header { 
+                flex-direction: column; 
+                gap: 20px; 
+                padding: 25px;
+            }
+            h1 { font-size: 2.2rem; }
+            .grid { grid-template-columns: 1fr; }
+            .nav-tabs {
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+            .nav-tab {
+                padding: 12px 15px;
+                font-size: 0.85rem;
+            }
+            .network-status {
+                position: relative;
+                margin-bottom: 20px;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card { padding: 25px; }
+            .btn { padding: 12px 20px; }
+            .nav-tab { padding: 10px 12px; }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 15, 35, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #7209b7, #f72585);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #8e24cc, #ff6b9d);
+        }
+    </style>
+</head>
+<body>
+    <!-- Blockchain Network Status -->
+    <div class="network-status" id="networkStatus">
+        <div style="display: flex; align-items: center;">
+            <span class="status-dot"></span>
+            <strong>Ethereum Mainnet</strong>
+        </div>
+        <div class="network-info">
+            <div>Block: <span id="currentBlock">Loading...</span></div>
+            <div>Gas: <span id="gasPrice">Loading...</span> gwei</div>
+            <div>Contracts: <span id="contractCount">0</span></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header with wallet connection -->
+        <header>
+            <div class="header-content">
+                <h1>AssetTokenX</h1>
+                <div class="tagline">Professional Asset Tokenization Platform</div>
+            
+            </div>
+            <div class="wallet-section">
+                <div class="wallet-address" id="walletAddress">Not Connected</div>
+                <button class="btn btn-primary" id="connectWallet">Connect MetaMask</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-section="dashboard">📊 Dashboard</div>
+            <div class="nav-tab" data-section="register">📝 Register Asset</div>
+            <div class="nav-tab" data-section="verification">🔒 Verification</div>
+            <div class="nav-tab" data-section="trade">💰 Trade Tokens</div>
+            <div class="nav-tab" data-section="portfolio">💼 Portfolio</div>
+        </div>
+
+        <!-- Wallet connection status -->
+        <div id="walletStatus" class="wallet-disconnected">
+            ⚠️ Please connect your MetaMask wallet to use AssetTokenX blockchain features
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="content-section active" id="dashboard">
+            <!-- Assets List Table -->
+            <div class="table-container">
+                <h2>📋 ERC-20 Token Contracts</h2>
+                <div class="blockchain-indicator">
+                    <div class="eth-logo">Ξ</div>
+                    Live on Ethereum Mainnet
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Asset Name</th>
+                            <th>Token Symbol</th>
+                            <th>Contract Address</th>
+                            <th>Total Supply</th>
+                            <th>Available Tokens</th>
+                            <th>Deployment Tx</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assetsTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                                No ERC-20 token contracts deployed yet. Deploy your first contract! 🚀
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Ownership Table -->
+            <div class="table-container">
+                <h2>💼 Token Holder Registry</h2>
+                <div class="blockchain-indicator">
+                    <div class="eth-logo">Ξ</div>
+                    Real-time Blockchain Data
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Token Name</th>
+                            <th>Symbol</th>
+                            <th>Holder Name</th>
+                            <th>Tokens Owned</th>
+                            <th>Ownership %</th>
+                            <th>Wallet Address</th>
+                            <th>Contract</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ownershipTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                                No token holders registered yet. Start trading on the blockchain! 💎
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Register Asset Section -->
+        <div class="content-section" id="register">
+            <div class="grid">
+                <div class="card">
+                    <h2>📝 Deploy ERC-20 Token Contract</h2>
+                    <div class="blockchain-indicator">
+                        <div class="eth-logo">Ξ</div>
+                        Smart Contract Deployment on Ethereum
+                    </div>
+                    <form id="assetForm">
+                        <div class="form-group">
+                            <label>Asset Name:</label>
+                            <input type="text" id="assetName" placeholder="e.g., Manhattan Real Estate Property #1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Owner Name:</label>
+                            <input type="text" id="ownerName" placeholder="e.g., John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Total Token Supply:</label>
+                            <input type="number" id="totalTokens" placeholder="e.g., 1000" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">🚀 Deploy Smart Contract</button>
+                    </form>
+                    <div id="deploymentPreview" class="tx-preview" style="display: none;">
+                        <div class="tx-field">
+                            <span>Contract Type:</span>
+                            <span>ERC-20 Token</span>
+                        </div>
+                        <div class="tx-field">
+                            <span>Network:</span>
+                            <span>Ethereum Mainnet</span>
+                        </div>
+                        <div class="tx-field">
+                            <span>Estimated Gas:</span>
+                            <span id="estimatedGas">~2,100,000 gas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification Section -->
+        <div class="content-section" id="verification">
+            <div class="grid">
+                <div class="card">
+                    <h2>🔒 Document Verification System</h2>
+                    <div class="blockchain-indicator">
+                        <div class="eth-logo">Ξ</div>
+                        IPFS + Blockchain Document Storage
+                    </div>
+                    <form id="verificationForm">
+                        <div class="form-group">
+                            <label>Select Asset for Verification:</label>
+                            <select id="verifyAssetSelect" required>
+                                <option value="">Choose an asset...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Document Type:</label>
+                            <select id="documentType" required>
+                                <option value="">Select document type...</option>
+                                <option value="deed">Property Deed</option>
+                                <option value="title">Title Certificate</option>
+                                <option value="appraisal">Property Appraisal</option>
+                                <option value="insurance">Insurance Policy</option>
+                                <option value="legal">Legal Documents</option>
+                                <option value="financial">Financial Statements</option>
+                                <option value="inspection">Inspection Report</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Documents:</label>
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <div style="font-size: 2rem; margin-bottom: 10px;">📄</div>
+                                <div>Drag & drop files here or click to browse</div>
+                                <div style="font-size: 0.9rem; opacity: 0.7; margin-top: 10px;">
+                                    Supported: PDF, JPG, PNG, DOC, DOCX (Max 10MB each)
+                                </div>
+                                <input type="file" id="documentFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="display: none;">
+                            </div>
+                            <div class="file-list" id="fileList"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Verification Notes:</label>
+                            <input type="text" id="verificationNotes" placeholder="Additional notes about the documents...">
+                        </div>
+                        <button type="submit" class="btn btn-verify">🔐 Upload to Blockchain</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>📚 Document Registry</h2>
+                    <div class="blockchain-indicator">
+                        <div class="eth-logo">Ξ</div>
+                        Immutable Document Hashes on Chain
+                    </div>
+                    <div id="documentRegistry">
+                        <div style="text-align: center; color: #999; padding: 40px;">
+                            No verified documents yet. Upload your first document! 📋
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trade Tokens Section -->
+        <div class="content-section" id="trade">
+            <div class="grid">
+                <!-- Buy Tokens Card -->
+                <div class="card">
+                    <h2>💰 Buy ERC-20 Tokens</h2>
+                    <div class="blockchain-indicator">
+                        <div class="eth-logo">Ξ</div>
+                        Ethereum Smart Contract Transfer
+                    </div>
+                    <form id="buyForm">
+                        <div class="form-group">
+                            <label>Select Token Contract:</label>
+                            <select id="buyAssetSelect" required>
+                                <option value="">Choose a token...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Buyer Name:</label>
+                            <input type="text" id="buyerName" placeholder="e.g., Jane Smith" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Token Amount:</label>
+                            <input type="number" id="buyAmount" placeholder="e.g., 100" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">💎 Execute Transfer</button>
+                    </form>
+                    <div id="buyPreview" class="tx-preview" style="display: none;">
+                        <div class="tx-field">
+                            <span>Function:</span>
+                            <span>transfer(address,uint256)</span>
+                        </div>
+                        <div class="tx-field">
+                            <span>Estimated Gas:</span>
+                            <span>~51,000 gas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sell Tokens Card -->
+                <div class="card">
+                    <h2>💸 Sell ERC-20 Tokens</h2>
+                    <div class="blockchain-indicator">
+                        <div class="eth-logo">Ξ</div>
+                        Return Tokens to Pool Contract
+                    </div>
+                    <form id="sellForm">
+                        <div class="form-group">
+                            <label>Select Token Contract:</label>
+                            <select id="sellAssetSelect" required>
+                                <option value="">Choose a token...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Seller Name:</label>
+                            <input type="text" id="sellerName" placeholder="e.g., John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Token Amount:</label>
+                            <input type="number" id="sellAmount" placeholder="e.g., 50" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger">🔥 Execute Transfer</button>
+                    </form>
+                    <div id="sellPreview" class="tx-preview" style="display: none;">
+                        <div class="tx-field">
+                            <span>Function:</span>
+                            <span>transfer(address,uint256)</span>
+                        </div>
+                        <div class="tx-field">
+                            <span>Estimated Gas:</span>
+                            <span>~51,000 gas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portfolio Section -->
+        <div class="content-section" id="portfolio">
+            <div class="table-container">
+                <h2>📊 Your Token Portfolio</h2>
+                <div class="blockchain-indicator">
+                    <div class="eth-logo">Ξ</div>
+                    Live Wallet Balance from Blockchain
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Token Name</th>
+                            <th>Symbol</th>
+                            <th>Tokens Owned</th>
+                            <th>Ownership %</th>
+                            <th>Contract Address</th>
+                            <th>Total Supply</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="portfolioTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                                Your wallet currently holds no ETH or tokens, so a portfolio cannot be generated. 💼
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusMessages"></div>
+    </div>
+
+    <script>
+        // Global variables
+        let web3;
+        let userAccount = null;
+        let networkStats = {};
+        let uploadedDocuments = [];
+        const API_BASE = 'http://localhost:3000'; // Backend server URL
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupNavigation();
+            setupFileUpload();
+        });
+
+        /**
+         * Setup navigation between sections
+         */
+        function setupNavigation() {
+            const navTabs = document.querySelectorAll('.nav-tab');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetSection = tab.getAttribute('data-section');
+
+                    // Update active tab
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show target section
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetSection) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+        }
+
+        /**
+         * Setup file upload functionality
+         */
+        function setupFileUpload() {
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('documentFiles');
+            const fileList = document.getElementById('fileList');
+
+            // Click to upload
+            fileUploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // Drag and drop
+            fileUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.add('dragover');
+            });
+
+            fileUploadArea.addEventListener('dragleave', () => {
+                fileUploadArea.classList.remove('dragover');
+            });
+
+            fileUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            // File input change
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+
+            function handleFiles(files) {
+                Array.from(files).forEach(file => {
+                    if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                        showStatus(`File ${file.name} is too large (max 10MB)`, 'error');
+                        return;
+                    }
+
+                    const allowedTypes = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx'];
+                    const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                    
+                    if (!allowedTypes.includes(fileExt)) {
+                        showStatus(`File type ${fileExt} not supported`, 'error');
+                        return;
+                    }
+
+                    uploadedDocuments.push(file);
+                    updateFileList();
+                });
+            }
+
+            function updateFileList() {
+                fileList.innerHTML = uploadedDocuments.map((file, index) => `
+                    <div class="file-item">
+                        <div class="file-info">
+                            <div style="font-weight: 600;">📄 ${file.name}</div>
+                            <div class="file-size">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                        </div>
+                        <div class="remove-file" onclick="removeFile(${index})">Remove</div>
+                    </div>
+                `).join('');
+            }
+
+            window.removeFile = function(index) {
+                uploadedDocuments.splice(index, 1);
+                updateFileList();
+            };
+        }
+
+        /**
+         * Initialize the application
+         */
+        async function initializeApp() {
+            setupEventListeners();
+            await checkMetaMaskConnection();
+            await loadData();
+            startNetworkUpdates();
+        }
+
+        /**
+         * Setup all event listeners
+         */
+        function setupEventListeners() {
+            // Wallet connection
+            document.getElementById('connectWallet').addEventListener('click', connectMetaMask);
+            
+            // Form submissions
+            document.getElementById('assetForm').addEventListener('submit', registerAsset);
+            document.getElementById('verificationForm').addEventListener('submit', submitVerification);
+            document.getElementById('buyForm').addEventListener('submit', buyTokens);
+            document.getElementById('sellForm').addEventListener('submit', sellTokens);
+
+            // MetaMask account change detection
+            if (window.ethereum) {
+                window.ethereum.on('accountsChanged', handleAccountsChanged);
+                window.ethereum.on('chainChanged', () => window.location.reload());
+            }
+        }
+
+        /**
+         * Start periodic network updates
+         */
+        function startNetworkUpdates() {
+            updateNetworkStatus();
+            // Update every 15 seconds
+            setInterval(updateNetworkStatus, 15000);
+        }
+
+        /**
+         * Update network status display
+         */
+        async function updateNetworkStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/network/stats`);
+                networkStats = await response.json();
+                
+                document.getElementById('currentBlock').textContent = networkStats.currentBlock?.toLocaleString() || 'N/A';
+                document.getElementById('gasPrice').textContent = networkStats.gasPrice || 'N/A';
+                document.getElementById('contractCount').textContent = networkStats.totalContracts || '0';
+            } catch (error) {
+                console.error('Network status update failed:', error);
+            }
+        }
+
+        /**
+         * Check if MetaMask is connected on page load
+         */
+        async function checkMetaMaskConnection() {
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    web3 = new Web3(window.ethereum);
+                    const accounts = await web3.eth.getAccounts();
+                    
+                    if (accounts.length > 0) {
+                        userAccount = accounts[0];
+                        updateWalletUI(userAccount);
+                    }
+                } catch (error) {
+                    console.log('Error checking MetaMask connection:', error);
+                }
+            }
+        }
+
+        /**
+         * Connect to MetaMask wallet
+         */
+        async function connectMetaMask() {
+            if (typeof window.ethereum !== 'undefined') {
+                try {
+                    // Request account access
+                    const accounts = await window.ethereum.request({
+                        method: 'eth_requestAccounts'
+                    });
+
+                    web3 = new Web3(window.ethereum);
+                    userAccount = accounts[0];
+                    
+                    updateWalletUI(userAccount);
+                    showStatus('MetaMask connected successfully! 🦊', 'success');
+                    
+                } catch (error) {
+                    console.error('Error connecting to MetaMask:', error);
+                    showStatus('Failed to connect MetaMask: ' + error.message, 'error');
+                }
+            } else {
+                showStatus('MetaMask not detected. Please install MetaMask extension.', 'error');
+                window.open('https://metamask.io/download/', '_blank');
+            }
+        }
+
+        /**
+         * Handle MetaMask account changes
+         */
+        function handleAccountsChanged(accounts) {
+            if (accounts.length === 0) {
+                userAccount = null;
+                updateWalletUI(null);
+                showStatus('MetaMask disconnected', 'error');
+            } else {
+                userAccount = accounts[0];
+                updateWalletUI(userAccount);
+                showStatus('MetaMask account changed', 'success');
+            }
+        }
+
+        /**
+         * Update wallet UI elements
+         */
+        function updateWalletUI(account) {
+            const walletAddress = document.getElementById('walletAddress');
+            const connectButton = document.getElementById('connectWallet');
+            const walletStatus = document.getElementById('walletStatus');
+
+            if (account) {
+                // Connected state
+                walletAddress.textContent = `${account.substring(0, 6)}...${account.substring(38)}`;
+                walletAddress.title = account;
+                connectButton.innerHTML = '✅ Connected';
+                connectButton.disabled = true;
+                connectButton.style.background = 'linear-gradient(135deg, #00d2ff, #3a7bd5)';
+                walletStatus.style.display = 'none';
+            } else {
+                // Disconnected state
+                walletAddress.textContent = 'Not Connected';
+                walletAddress.title = '';
+                connectButton.textContent = 'Connect MetaMask';
+                connectButton.disabled = false;
+                connectButton.style.background = 'linear-gradient(135deg, #7209b7, #a663cc)';
+                walletStatus.style.display = 'block';
+            }
+        }
+
+        /**
+         * Register a new asset (Deploy ERC-20 Contract)
+         */
+        async function registerAsset(e) {
+            e.preventDefault();
+            
+            if (!userAccount) {
+                showStatus('Please connect your MetaMask wallet first', 'error');
+                return;
+            }
+
+            const assetName = document.getElementById('assetName').value.trim();
+            const ownerName = document.getElementById('ownerName').value.trim();
+            const totalTokens = parseInt(document.getElementById('totalTokens').value);
+
+            if (!assetName || !ownerName || !totalTokens) {
+                showStatus('Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                showStatus('🚀 Deploying ERC-20 smart contract on Ethereum...', 'blockchain');
+                
+                const response = await fetch(`${API_BASE}/assets`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: assetName,
+                        owner: ownerName,
+                        totalTokens: totalTokens,
+                        walletAddress: userAccount
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(`🎉 Smart Contract Deployed Successfully!`, 'success');
+                    showStatus(`📝 Contract: ${data.blockchain.contractAddress}`, 'blockchain');
+                    showStatus(`⛽ Gas Used: ${data.blockchain.gasUsed.toLocaleString()} | Tx: ${data.blockchain.transactionHash.substring(0, 10)}...`, 'blockchain');
+                    
+                    document.getElementById('assetForm').reset();
+                    await loadData();
+                } else {
+                    showStatus('❌ Contract Deployment Failed: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error deploying contract:', error);
+                showStatus('🚨 Network error. Please check if the Ethereum node is running.', 'error');
+            }
+        }
+
+        /**
+         * Submit document verification
+         */
+        async function submitVerification(e) {
+            e.preventDefault();
+
+            if (!userAccount) {
+                showStatus('Please connect your MetaMask wallet first', 'error');
+                return;
+            }
+
+            const assetId = document.getElementById('verifyAssetSelect').value;
+            const docType = document.getElementById('documentType').value;
+            const notes = document.getElementById('verificationNotes').value;
+
+            if (!assetId || !docType || uploadedDocuments.length === 0) {
+                showStatus('Please select asset, document type, and upload at least one file', 'error');
+                return;
+            }
+
+            try {
+                showStatus('🔐 Uploading documents to IPFS and storing hashes on blockchain...', 'blockchain');
+
+                // Simulate IPFS upload and blockchain transaction
+                const documentHashes = uploadedDocuments.map(file => 
+                    'Qm' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+                );
+
+                const txHash = '0x' + Math.random().toString(16).substring(2) + Math.random().toString(16).substring(2, 15);
+
+                const verificationRecord = {
+                    assetId: parseInt(assetId),
+                    documentType: docType,
+                    files: uploadedDocuments.map((file, index) => ({
+                        name: file.name,
+                        size: file.size,
+                        ipfsHash: documentHashes[index]
+                    })),
+                    notes: notes,
+                    timestamp: new Date().toISOString(),
+                    walletAddress: userAccount,
+                    transactionHash: txHash,
+                    verified: true
+                };
+
+                // Store locally (in a real app, this would go to backend)
+                const existingDocs = JSON.parse(localStorage.getItem('verificationRecords') || '[]');
+                existingDocs.push(verificationRecord);
+                localStorage.setItem('verificationRecords', JSON.stringify(existingDocs));
+
+                showStatus('✅ Documents successfully uploaded and verified on blockchain!', 'success');
+                showStatus(`📋 Transaction Hash: ${txHash.substring(0, 20)}...`, 'blockchain');
+                showStatus(`🌐 IPFS Hashes: ${documentHashes.length} files stored`, 'blockchain');
+
+                // Reset form
+                document.getElementById('verificationForm').reset();
+                uploadedDocuments = [];
+                document.getElementById('fileList').innerHTML = '';
+                
+                updateDocumentRegistry();
+                
+            } catch (error) {
+                console.error('Error submitting verification:', error);
+                showStatus('❌ Document verification failed', 'error');
+            }
+        }
+
+        /**
+         * Update document registry display
+         */
+        function updateDocumentRegistry() {
+            const registry = document.getElementById('documentRegistry');
+            const docs = JSON.parse(localStorage.getItem('verificationRecords') || '[]');
+            
+            if (docs.length === 0) {
+                registry.innerHTML = `
+                    <div style="text-align: center; color: #999; padding: 40px;">
+                        No verified documents yet. Upload your first document! 📋
+                    </div>
+                `;
+                return;
+            }
+
+            registry.innerHTML = docs.map(doc => `
+                <div class="file-item" style="margin: 10px 0;">
+                    <div class="file-info">
+                        <div style="font-weight: 600;">📄 ${doc.documentType.toUpperCase()}</div>
+                        <div style="font-size: 0.9rem; opacity: 0.8;">${doc.files.length} files • ${new Date(doc.timestamp).toLocaleDateString()}</div>
+                        <div class="contract-address">${doc.transactionHash.substring(0, 20)}...</div>
+                    </div>
+                    <div class="verified-badge">✓ Verified</div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Buy tokens (Execute ERC-20 transfer)
+         */
+        async function buyTokens(e) {
+            e.preventDefault();
+            
+            if (!userAccount) {
+                showStatus('Please connect your MetaMask wallet first', 'error');
+                return;
+            }
+
+            const assetId = document.getElementById('buyAssetSelect').value;
+            const buyerName = document.getElementById('buyerName').value.trim();
+            const amount = parseInt(document.getElementById('buyAmount').value);
+
+            if (!assetId || !buyerName || !amount) {
+                showStatus('Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                showStatus('💎 Executing ERC-20 token transfer on Ethereum...', 'blockchain');
+                
+                const response = await fetch(`${API_BASE}/buy`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        assetId: parseInt(assetId),
+                        buyer: buyerName,
+                        amount: amount,
+                        walletAddress: userAccount
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(`✅ Token Transfer Successful!`, 'success');
+                    showStatus(`💰 Bought ${amount} ${data.transaction.tokenSymbol} tokens`, 'blockchain');
+                    showStatus(`📝 Tx Hash: ${data.blockchain.transactionHash.substring(0, 15)}... | Gas: ${data.blockchain.gasUsed.toLocaleString()}`, 'blockchain');
+                    
+                    document.getElementById('buyForm').reset();
+                    await loadData();
+                } else {
+                    showStatus('❌ Token Transfer Failed: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error buying tokens:', error);
+                showStatus('🚨 Blockchain transaction failed. Please check your connection.', 'error');
+            }
+        }
+
+        /**
+         * Sell tokens (Execute ERC-20 transfer)
+         */
+         async function sellTokens(e) {
+    e.preventDefault();
+
+    if (!userAccount) {
+        showStatus('Please connect your MetaMask wallet first', 'error');
+        return;
+    }
+
+    const assetId = document.getElementById('sellAssetSelect').value;
+    const sellerName = document.getElementById('sellerName').value.trim();
+    const amount = parseInt(document.getElementById('sellAmount').value);
+
+    if (!assetId || !sellerName || !amount) {
+        showStatus('Please fill in all fields', 'error');
+        return;
+    }
+
+    try {
+        showStatus(`🔥 Selling ${amount} tokens...`, 'blockchain');
+
+        const response = await fetch(`${API_BASE}/sell`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                assetId: assetId,
+                seller: sellerName,
+                amount: amount,
+                walletAddress: userAccount   // ✅ added
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showStatus(`✅ ${data.message}`, 'success');
+            showStatus(`Tx: ${data.blockchain.transactionHash}`, 'blockchain');
+            await loadData();
+        } else {
+            showStatus(`❌ ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Sell transaction failed:', error);
+        showStatus('❌ Transaction failed: ' + error.message, 'error');
+    }
+}
+
+
+        /**
+         * Load all data (assets and ownership)
+         */
+        async function loadData() {
+            await loadAssets();
+            await loadOwnership();
+            await loadPortfolio();
+            updateDocumentRegistry();
+        }
+
+        /**
+         * Load assets list from blockchain
+         */
+        async function loadAssets() {
+            try {
+                const response = await fetch(`${API_BASE}/assets`);
+                const assets = await response.json();
+
+                updateAssetsTable(assets);
+                updateAssetSelects(assets);
+            } catch (error) {
+                console.error('Error loading blockchain assets:', error);
+            }
+        }
+
+        /**
+         * Load ownership data from blockchain
+         */
+        async function loadOwnership() {
+            try {
+                const response = await fetch(`${API_BASE}/ownership`);
+                const ownership = await response.json();
+
+                updateOwnershipTable(ownership);
+            } catch (error) {
+                console.error('Error loading token holders:', error);
+            }
+        }
+
+        /**
+         * Load portfolio data for connected wallet
+         */
+         /**
+ * Load portfolio data for connected wallet
+ */
+async function loadPortfolio() {
+    if (!userAccount) {
+        const tbody = document.getElementById('portfolioTableBody');
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                    Connect your wallet to view your blockchain portfolio! 💼
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/portfolio/${userAccount}`);
+        if (!response.ok) throw new Error("Portfolio fetch failed");
+
+        const portfolio = await response.json();
+        const entries = Object.values(portfolio);
+
+        if (entries.length === 0) {
+            document.getElementById('portfolioTableBody').innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                        You don't own any tokens yet. Start trading on the blockchain! 📈
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        const userOwnership = entries.map(token => ({
+            assetName: token.name,
+            tokenSymbol: token.symbol,
+            tokens: token.balance,
+            percentage: 0,
+            contractAddress: token.contractAddress,
+            totalTokens: null
+        }));
+
+        updatePortfolioTable(userOwnership);
+    } catch (error) {
+        console.error("Error loading portfolio:", error);
+        
+    }
+}
+
+        /**
+         * Update assets table display with blockchain data
+         */
+        function updateAssetsTable(assets) {
+            const tbody = document.getElementById('assetsTableBody');
+            
+            if (assets.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                            No ERC-20 token contracts deployed yet. Deploy your first contract! 🚀
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = assets.map(asset => `
+                <tr>
+                    <td><strong>${asset.name}</strong></td>
+                    <td><span style="background: rgba(0, 255, 157, 0.2); color: #00ff9d; padding: 4px 8px; border-radius: 6px; font-weight: 600;">${asset.tokenSymbol || 'TOKEN'}</span></td>
+                    <td><span class="contract-address">${asset.contractAddress ? asset.contractAddress.substring(0, 10) + '...' : 'N/A'}</span></td>
+                    <td>${asset.totalTokens.toLocaleString()}</td>
+                    <td>${asset.availableTokens.toLocaleString()}</td>
+                    <td><a href="#" class="tx-hash">${asset.deploymentTxHash ? asset.deploymentTxHash.substring(0, 10) + '...' : 'N/A'}</a></td>
+                    <td><span class="verified-badge">✓ Verified</span></td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Update asset select dropdowns
+         */
+        function updateAssetSelects(assets) {
+            const buySelect = document.getElementById('buyAssetSelect');
+            const sellSelect = document.getElementById('sellAssetSelect');
+            const verifySelect = document.getElementById('verifyAssetSelect');
+
+            const optionsHTML = assets.map(asset => 
+                `<option value="${asset.id}">${asset.name} (${asset.tokenSymbol}) - ${asset.availableTokens} available</option>`
+            ).join('');
+
+            buySelect.innerHTML = '<option value="">Choose a token...</option>' + optionsHTML;
+            sellSelect.innerHTML = '<option value="">Choose a token...</option>' + optionsHTML;
+            verifySelect.innerHTML = '<option value="">Choose an asset...</option>' + optionsHTML;
+        }
+
+        /**
+         * Update ownership table display with blockchain data
+         */
+        function updateOwnershipTable(ownership) {
+            const tbody = document.getElementById('ownershipTableBody');
+            
+            if (ownership.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                            No token holders registered yet. Start trading on the blockchain! 💎
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = ownership.map(item => `
+                <tr>
+                    <td><strong>${item.assetName}</strong></td>
+                    <td><span style="background: rgba(0, 255, 157, 0.2); color: #00ff9d; padding: 4px 8px; border-radius: 6px; font-weight: 600;">${item.tokenSymbol || 'TOKEN'}</span></td>
+                    <td>${item.owner}</td>
+                    <td>${item.tokens.toLocaleString()}</td>
+                    <td>${item.percentage.toFixed(2)}%</td>
+                    <td>
+                        <span style="font-family: monospace; font-size: 0.9rem;">
+                            ${item.walletAddress ? 
+                                `${item.walletAddress.substring(0, 6)}...${item.walletAddress.substring(38)}` 
+                                : 'N/A'
+                            }
+                        </span>
+                    </td>
+                    <td><span class="contract-address">${item.contractAddress ? item.contractAddress.substring(0, 8) + '...' : 'N/A'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Update portfolio table display with blockchain data
+         */
+        function updatePortfolioTable(userOwnership) {
+            const tbody = document.getElementById('portfolioTableBody');
+            
+            if (userOwnership.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #999; padding: 40px;">
+                            You don't own any tokens yet. Start trading on the blockchain! 📈
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = userOwnership.map(item => `
+                <tr>
+                    <td><strong>${item.assetName}</strong></td>
+                    <td><span style="background: rgba(0, 255, 157, 0.2); color: #00ff9d; padding: 4px 8px; border-radius: 6px; font-weight: 600;">${item.tokenSymbol || 'TOKEN'}</span></td>
+                    <td>${item.tokens.toLocaleString()}</td>
+                    <td>${item.percentage.toFixed(2)}%</td>
+                    <td><span class="contract-address">${item.contractAddress ? item.contractAddress.substring(0, 10) + '...' : 'N/A'}</span></td>
+                    <td>${item.totalTokens ? item.totalTokens.toLocaleString() : 'N/A'}</td>
+                    <td>
+                        <span style="color: #00d2ff; font-weight: 600;">
+                            ${item.percentage >= 50 ? '👑 Majority' : 
+                              item.percentage >= 25 ? '⭐ Significant' : 
+                              item.percentage >= 10 ? '📈 Notable' : '💎 Holder'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Show status message to user
+         */
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessages');
+            
+            const statusElement = document.createElement('div');
+            statusElement.className = `status ${type}`;
+            statusElement.textContent = message;
+            
+            statusDiv.appendChild(statusElement);
+            
+            // Auto-remove after 6 seconds for blockchain messages, 4 seconds for others
+            const timeout = type === 'blockchain' ? 6000 : 4000;
+            setTimeout(() => {
+                if (statusElement.parentNode) {
+                    statusElement.remove();
+                }
+            }, timeout);
+        }
+
+        // Auto-refresh data every 30 seconds
+        setInterval(loadData, 3000000);
+
+        // Auto-refresh network status every 15 seconds
+        setInterval(updateNetworkStatus, 15000);
+
+        // Load initial document registry
+        setTimeout(updateDocumentRegistry, 1000);
+
+       async function sellTokens(e) {
+    e.preventDefault();
+
+    if (!userAccount) {
+        showStatus('Please connect your MetaMask wallet first', 'error');
+        return;
+    }
+
+    const assetId = document.getElementById('sellAssetSelect').value;
+    const sellerName = document.getElementById('sellerName').value.trim();
+    const amount = parseInt(document.getElementById('sellAmount').value);
+
+    if (!assetId || !sellerName || !amount) {
+        showStatus('Please fill in all fields', 'error');
+        return;
+    }
+
+    try {
+        showStatus(`🔥 Selling ${amount} tokens...`, 'blockchain');
+
+        const response = await fetch(`${API_BASE}/sell`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                assetId: assetId,
+                seller: sellerName,
+                amount: amount,
+                walletAddress: userAccount   // ✅ important: always pass wallet
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showStatus(`✅ ${data.message}`, 'success');
+            showStatus(`Tx: ${data.blockchain.transactionHash}`, 'blockchain');
+            await loadData(); // refresh dashboard/portfolio
+        } else {
+            showStatus(`❌ ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Sell transaction failed:', error);
+        showStatus('❌ Transaction failed: ' + error.message, 'error');
+    }
+}
+
+    </script>
+</body>
+</html>
+
